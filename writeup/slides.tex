@@ -1,0 +1,171 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{tikz,booktabs,amsmath}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{ink}{HTML}{183243}\definecolor{accent}{HTML}{08796E}
+\definecolor{soft}{HTML}{EAF3F1}\definecolor{muted}{HTML}{486475}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=.88cm,text margin right=.88cm}
+\setbeamertemplate{frametitle}{\vspace{.32cm}\insertframetitle\par}
+\setbeamertemplate{footline}{\hfill\textcolor{muted}{\small\insertframenumber}\hspace{.85cm}\vspace{.22cm}}
+\newcommand{\lead}[1]{\textcolor{accent}{\bfseries #1}}
+\newcommand{\gap}{\par\vspace{.42cm}}
+\newcommand{\cue}[1]{\par\vspace{.3cm}{\small\color{muted}#1}}
+% The positions stay fixed as the audience follows the same eleven people.
+% Arguments: clockwise opinions from the top, seed positions, radius in cm.
+\newcommand{\clubring}[3]{%
+\begin{tikzpicture}[person/.style={circle,draw=muted,fill=soft,text=ink,
+  minimum size=.47cm,inner sep=0pt,font=\small\bfseries},
+  opinion A/.style={}, opinion B/.style={draw=accent,fill=accent,text=white}]
+\foreach \i in {0,...,10} \coordinate (p\i) at ({90-360*\i/11}:#3);
+\draw[muted,thick] (p0) \foreach \i in {1,...,10} {--(p\i)} --cycle;
+\foreach \opinion [count=\i from 0] in {#1}
+  \node[person,opinion \opinion] at (p\i) {\opinion};
+\if\relax\detokenize{#2}\relax\else
+  \foreach \i in {#2} \draw[ink,thick] (p\i) circle[radius=.31cm];
+\fi
+\end{tikzpicture}}
+\hypersetup{pdftitle={When Does an Underdog Opinion Take Over?}}
+\begin{document}
+\begin{frame}[plain]
+{\large\color{accent} CS 4352}
+\vfill
+{\huge\bfseries When Does an Underdog\\ Opinion Take Over?}\par
+\vspace{.25cm}{\Large Choosing who stays committed when everyone else can switch}
+\vfill
+{\large Mohamed Bakry \quad Othman Khan \quad Teo Kitanovski}\par
+{\color{muted} December 8, 2026}
+\end{frame}
+
+\begin{frame}{Can two committed supporters turn B into the majority?}
+\begin{columns}[c,onlytextwidth]
+\column{.37\textwidth}\centering
+\clubring{A,A,A,A,A,A,A,A,A,B,B}{}{1.50}
+\column{.59\textwidth}
+Only \lead{2 of 11} people support B. The other nine support A. Each person hears from the two neighbors linked to them.\gap
+Each round, people can switch between A and B based on what they hear from their neighbors over time.\gap
+\lead{A seed} is someone we choose to support B from the start and stay with B in every round.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Which two people should we choose as seeds?}
+In both runs, two seeds bring B from 2 to \lead{4 of 11}. A still leads, 7 to 4. Double circles mark the seeds. Here is the group one round later.
+\par\vspace{.20cm}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}\centering
+\lead{Two adjacent seeds}\par\vspace{.15cm}
+\clubring{A,A,B,B,A,A,A,A,A,B,B}{2,3}{1.22}\par
+\textbf{4 of 11} support B. Nobody switches.
+\column{.49\textwidth}\centering
+\lead{Move one seed one seat over}\par\vspace{.15cm}
+\clubring{B,B,B,B,A,A,A,A,A,B,B}{1,3}{1.22}\par
+\textbf{6 of 11} support B. A majority.
+\end{columns}
+\cue{On the right, two A supporters each have two B neighbors. Both switch to B.}
+\end{frame}
+
+\begin{frame}{Three features complicate the search}
+\lead{Exposure accumulates.}\quad The same neighborhood today can yield different decisions after different histories.\gap
+\lead{Switches can reverse.}\quad Two adjacent nodes can even alternate opinions under synchronous updates.\gap
+\lead{A seed's value depends on its partners.}\quad Simulating every possible pair on the Facebook graph would take over 48 million training runs in the first round alone.
+\end{frame}
+
+\begin{frame}{How we compare seed sets}
+\begin{center}
+\begin{tikzpicture}[node distance=.35cm,box/.style={draw=accent,fill=soft,rounded corners=2pt,
+minimum height=1.2cm,text width=3.35cm,align=center,font=\large},arr/.style={-{Stealth},thick,ink}]
+\node[box] (g) {Fix a graph and a seed budget};
+\node[box,right=.65cm of g] (s) {Select seeds on training starts};
+\node[box,right=.65cm of s] (t) {Test on fresh starting states};
+\draw[arr] (g)--(s);\draw[arr] (s)--(t);
+\end{tikzpicture}
+\end{center}
+\gap Choose up to $k$ seeds before seeing the test group's starting opinions. Compare choosing one person at a time with choosing pairs, plus random and network-based baselines.\gap
+\lead{What counts as success?} Optimize B's average share in rounds 16--20. Also count trials where B ever exceeds 50\%.
+\end{frame}
+
+\begin{frame}{Each update blends past and present exposure}
+\[
+\underbrace{m_{\rm new}}_{\text{memory of B}}
+=\rho\,\underbrace{m_{\rm old}}_{\text{prior memory}}
++(1-\rho)\,\underbrace{b}_{\text{fraction of neighbors at B}}
+\]
+$\rho$ (rho) is the weight on past exposure. At $\rho=0.6$, prior memory gets 60\% of the weight and current neighbors get 40\%.\gap
+If memory starts at 0.5 and every neighbor supports B, the next value is $0.6(0.5)+0.4(1)=0.7$.\gap
+At threshold 0.6, an A switches when memory exceeds 0.6. A B supporter switches back when memory falls below 0.4. All decisions use the same previous state.
+\end{frame}
+
+\begin{frame}{The second seed can deliver twice the first one's gain}
+Consider three people in a line, all initially at A. A fourth person starts at B and has no neighbors.
+\begin{center}\large
+\begin{tabular}{lrr}\toprule
+Committed endpoints & Late B share & Gain from last seed\\\midrule
+Neither & 1 of 4 & ---\\
+Either endpoint & 2 of 4 & $+25$ points\\
+Both endpoints & 4 of 4 & $+50$ points\\\bottomrule
+\end{tabular}
+\end{center}
+The second seed flips the center as well as its own endpoint. This violates diminishing returns.
+\end{frame}
+
+\begin{frame}{When should the search spend two seeds at once?}
+\lead{Measure the singles.}\quad Simulate adding each remaining candidate to the current set.\gap
+\lead{Test pairs with shared neighbors first.}\quad Keep a pair in contention when its joint gain exceeds the sum of its individual gains.\gap
+\lead{Compare gain per seed.}\quad A pair must beat the best single after dividing its gain by two. Try one-for-one swaps after construction.
+\cue{The ablation uses the same search and swap rule with pair additions disabled.}
+\end{frame}
+
+\begin{frame}{Exact search gives a check on three tiny graphs}
+\begin{center}\large
+\begin{tabular}{lrr}\toprule
+Eight-node graph & Exact optimum & Pairs + swaps \\\midrule
+Cycle & 55.4\% & 55.4\%\\
+Two joined cliques & 73.2\% & 73.2\%\\
+Wheel & 100.0\% & 100.0\%\\\bottomrule
+\end{tabular}
+\end{center}
+\gap Every row averages all 28 ways to place two initial B nodes. We checked all 37 seed sets of size at most two. Greedy also attained all three optima.
+\end{frame}
+
+\begin{frame}{Degree leads on the reference community graph}
+\begin{columns}[c,onlytextwidth]
+\column{.68\textwidth}\includegraphics[width=\linewidth]{reference.pdf}
+\column{.30\textwidth}
+\lead{No method reached a majority in 80 trials.}\gap
+All three searches picked the same four nodes.
+\end{columns}
+\cue{Three blocks of 20 nodes, 70\% initial A. Points show means and lines show 95\% intervals over held-out starts.}
+\end{frame}
+
+\begin{frame}{More seeds or a smaller majority changed takeover frequency}
+\begin{center}\large
+\begin{tabular}{lrrr}\toprule
+Initial A & Budget & Pairs + swaps & Singles + swaps\\\midrule
+70\% & 4 & 0 of 80 & 0 of 80\\
+70\% & 8 & 19 of 80 & 37 of 80\\
+60\% & 4 & 25 of 80 & 25 of 80\\\bottomrule
+\end{tabular}
+\end{center}
+\gap With eight seeds the pair search crossed after 2.95 updates on average among the 19 successes. Its late share was 44.0\%, compared with 50.2\% after removing pair additions.
+\end{frame}
+
+\begin{frame}{Eight seeds fell short of takeover on the Facebook graph}
+\begin{columns}[c,onlytextwidth]
+\column{.68\textwidth}\includegraphics[width=\linewidth]{facebook.pdf}
+\column{.30\textwidth}
+\lead{No method reached a majority in 48 trials.}\gap
+Eight seeds cover 0.2\% of this graph. On the 60-node graph, eight seeds cover 13.3\%.
+\end{columns}
+\cue{A started at 70\%. All 4,039 people were eligible for the eight seed positions. Lines show 95\% intervals.}
+\end{frame}
+
+\begin{frame}{Conclusion and future work}
+\noindent{\Large In our simulations, a few well-placed supporters who held firm could turn a minority opinion into the majority, even as others changed sides.}\gap
+\lead{Future work.} Test how many committed supporters it takes for an opinion to spread beyond their own community.
+\end{frame}
+\end{document}

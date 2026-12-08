@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{libertine,amsmath,amssymb,booktabs,graphicx,xcolor,hyperref,microtype}
+\usepackage{sourcesanspro}
+\definecolor{teal}{HTML}{086F66}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={When Does an Underdog Opinion Take Over?}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\sect}[1]{\section*{\sffamily\color{teal}#1}}
+\newcommand{\head}[1]{\textbf{#1}\enspace}
+\newcommand{\tablehead}{\toprule Method & B share (\%) & 95\% CI (\%) & Takeovers & Sets scored & Search (s)\\\midrule}
+\makeatletter\let\tableinput\@@input\makeatother
+\begin{document}
+{\sffamily\color{teal} CS 4352 \quad SOCIAL NETWORK ANALYSIS \hfill FALL 2026}\par
+\vspace{.25in}
+{\sffamily\bfseries\LARGE When Does an Underdog Opinion Take Over?}\par
+{\large Othman Khan, Mohamed Bakry, and Teo Kitanovski}\par
+\sect{Research question}
+If a minority can commit a small number of supporters, does placing two of them near the same neighbors help it become a majority? We test this question on simulated opinions on undirected networks. Overlapping exposure can make one seed more valuable after another is in place. Our four-node example exhibits this effect exactly. Its practical value depends on the graph and the search budget. On a 60-node reference network, the pair selector and ordinary greedy chose the same four seeds. With eight seeds, the pair selector reached a majority in 19 of 80 trials, and its single-addition ablation reached one in 37.
+
+\head{Prior work.} Borodin, Filmus, and Oren show that several competitive linear-threshold objectives violate diminishing returns and identify a model in which greedy selection has a guarantee [1]. Li and colleagues analyze influence maximization with threshold functions that can be bounded by submodular functions [2]. Both papers motivate checking the objective before relying on a greedy guarantee. We study reversible switching with memory, construct a witness for the late-horizon objective, and evaluate a heuristic that compares paired and single additions. We claim no approximation ratio.
+
+\sect{Diffusion and objective}
+Write $x_i(t)=1$ for B and $0$ for A. Uniformly sample an initial B minority of fixed size. Choose a fixed set $S$ of at most $k$ eligible nodes before observing this draw, set their opinions to B at $t=0$, and keep them there. In the experiments every node is eligible. An initial B node can be selected, which makes its support permanent. Initial shares describe the population before commitment.
+
+All nodes read the previous state before any switches take effect. If $b_i(t)$ is the fraction of neighbors holding B, the memory update is
+\[
+ m_i(0)=\tfrac12,\qquad m_i(t+1)=\rho\,m_i(t)+(1-\rho)b_i(t).
+\]
+An uncommitted A switches to B when $m_i(t+1)>\theta$. A B switches to A when $1-m_i(t+1)>\theta$. Ties retain the old state, with numerical tolerance $10^{-12}$. Isolates receive neutral exposure and retain their opinions. We use $0\leq\rho<1$ and $\tfrac12\leq\theta\leq1$.
+
+Let $y_t=|V|^{-1}\sum_i x_i(t)$. Maximize $F(S)=\mathbb E[W^{-1}\sum_{t=T-W+1}^T y_t]$. Each default run lasts $T=20$ updates with window $W=5$, $\rho=0.6$, and $\theta=0.6$. A takeover occurs at the first $t\in[0,T]$ with $y_t>0.5$. It can be temporary. Runs with no crossing by $T$ contribute to the takeover denominator and have no observed event time.
+
+\newpage
+\sect{Why a pair can outperform its individual gains}
+Consider a three-node path $u-c-v$ and an isolated node. Only the isolate starts at B. Seed neither endpoint and the final B share is $1/4$. Seed just one and the center sees exactly half of its neighbors at B, so the share stays at $2/4$. Commit both endpoints and the center's first memory update gives $0.6(0.5)+0.4(1)=0.7$. It switches and stays at B. The entire late window is then at $4/4$. Adding $v$ gains $1/4$ alone and $2/4$ after $u$, violating diminishing returns.
+
+More generally, sustained neighbor share $q$ for $h$ updates produces memory $\rho^h m_i(0)+(1-\rho^h)q$. A difference of one neighbor can matter when a single addition leaves this value at or below $\theta$ and the pair pushes it above $\theta$. A downstream cascade can amplify the extra switch. Shared neighbors suggest candidate pairs, but their starting opinions, degrees, and later exposure determine the actual interaction.
+
+\sect{Seed search}
+On the same training initializations, estimate each remaining singleton gain $\Delta(u)=F(S+u)-F(S)$. Examine up to $w$ unused pairs per round, ordered by decreasing number of common neighbors. Score the joint gain $\Delta(u,v)$. A pair qualifies if $\Delta(u,v)>\Delta(u)+\Delta(v)$ and two budget slots remain. Choose the positive action with the highest gain per seed. Equal gains favor a singleton. Ties within each action type keep the first candidate in the search order. After construction, try replacing one selected node with one unused candidate. Keep the best strictly improving swap examined in each pass until the search stalls or reaches its cap.
+
+\head{Cost.} For $n$ nodes, $m$ edges, $R$ initializations and $T$ updates, one score costs $O(RT(n+m))$ with a sparse adjacency matrix. With $p$ candidates, growth scores at most $1+kp+kw$ distinct sets before swaps. All passes together score at most $L$ distinct sets. Ranking candidate pairs uses at most $O(p^2\log p)$ comparisons plus the cost of their neighborhood intersections. All simulation-based methods share the candidate pool, training panel and the ceiling
+$L=1+\sum_{i=0}^{k-1}(p-i)+k(w+p)$. Each method caches scores within its own search. Actual call counts and elapsed times measure the work each used.
+
+\sect{An exact check on eight nodes}
+We enumerated all 37 seed sets of size zero, one, or two and all 28 placements of two initial B nodes on each graph. Greedy, singles with swaps, and pairs with swaps all reached the optimum on these instances. The wheel needed only its hub. These comparisons use the exact expectation over starting states.\par
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Graph & Best late B share & Greedy & Pairs + swaps\\\midrule
+Cycle & 55.36\% & 55.36\% & 55.36\%\\
+Two joined four-cliques & 73.21\% & 73.21\% & 73.21\%\\
+Wheel & 100.00\% & 100.00\% & 100.00\%\\\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\sect{Experiments on synthetic communities}
+Three blocks of 20 nodes have expected degree five. A mixing parameter $\mu$ assigns expected degree $5\mu$ across blocks and $5(1-\mu)$ inside a block. Edges occur independently. The reference uses $\mu=0.2$, 70\% initial A and four seeds. It has 155 edges. All 60 nodes are candidates, $w=12$, and ten training starts score every candidate set. Eighty fresh starts are shared across methods. Random draws a fresh uniform set for each test trial. Degree and PageRank rank the entire eligible population. The greedy baseline makes single additions, and the ablation adds swap refinement to it.
+
+\head{Table 1.} Reference results. Confidence intervals for mean late share use the Student $t$ interval across held-out initializations. The search column gives wall-clock selection time in this run. Random's time includes drawing all test sets. A score evaluates a set on the whole training panel.
+\begin{center}\small
+\begin{tabular}{lrrrrr}\tablehead
+\tableinput reference_table.tex
+\end{tabular}\end{center}
+Pairs with swaps exceeded random by 3.44 percentage points (paired 95\% CI 1.68 to 5.20) and trailed degree by 6.21 points (4.40 to 8.01). The three searched methods chose the same seeds. Zero takeovers in 80 trials gives a Wilson 95\% interval of 0--4.6\% for each method.
+
+\head{Table 2.} One-factor changes from the reference, followed by two independent graph and initialization replicates. The four middle columns are mean late B share (\%). Hits and mean first-crossing time describe the pair selector. Time averages only the trials that crossed.
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+Setting & Degree & Greedy & Singles + swaps & Pairs + swaps & Hits & Time\\\midrule
+\tableinput sensitivity.tex
+\end{tabular}\end{center}
+With eight seeds, the pair selector gained 1.20 points over greedy (paired CI $-0.58$ to $2.97$) and lost 6.24 points to singles with swaps (CI $3.65$ to $8.83$ in the latter's favor). With a smaller initial A majority, four seeds sufficed for 25 takeovers. A change in mixing also changes the realized edges, so those rows cannot isolate a community effect across the graph ensemble.
+
+\newpage
+\sect{Full Facebook network}
+The SNAP Social Circles graph has 4,039 nodes, 88,234 undirected edges and 1,612,010 triangles [3]. Opinions are synthetic. Each start assigns 1,212 nodes to B, and every node is eligible for the eight seed positions. Pair search ranks 8,154,741 pairs by shared neighbors and scores up to eight eligible pairs per growth round. We use the reference dynamics with six training starts and 48 held-out trials.
+\par\head{Table 3.} Late B share and first crossings on the Facebook topology. Selection time excludes graph loading, compilation of the training scorer, and held-out evaluation.
+\begin{center}\small
+\begin{tabular}{lrrrrr}\tablehead
+\tableinput facebook_table.tex
+\end{tabular}\end{center}
+Pair search chose eight singletons. All three searches returned the same set, averaging 6.06\% late B share. Under the common ceiling of 64,661 scored sets, greedy used 32,285 and pair search used 60,547. PageRank reached 5.96\%. The paired advantage for the searched set was 0.10 percentage points (95\% CI 0.03 to 0.17). All 48 trials per method ended without a first crossing by update 20. The Wilson 95\% interval for the takeover probability is 0--7.4\%. Eight seeds comprise just 0.20\% of this graph, compared with 6.67\% for four seeds on the synthetic reference. The two settings differ in both budget fraction and topology.
+
+\sect{Interpretation and future work}
+A local threshold can make paired exposure valuable. On the synthetic reference, random seeding improved late B share over the unseeded process, high-degree nodes improved it further, and all three search procedures tied. Removing pair additions sometimes helped, including at $k=8$. A positive training interaction alone gives little reason to expect a larger held-out population share.
+
+Each interval conditions on a graph, the fitted seed set and the training draw. Random's intervals also include variation from its seed draws. Differences use paired per-trial shares. The sensitivity comparisons are exploratory, with no adjustment for multiple comparisons. More training panels and graph realizations would estimate variation in the selection procedure itself. Testing more pairs per round could reveal seeds missed by common-neighbor screening. These experiments support claims about simulated diffusion.
+
+\sect{References}
+{\small
+[1] A. Borodin, Y. Filmus, and J. Oren (2010). \href{https://www.cs.toronto.edu/~oren/Joel_Oren/About_Me_files/doc_1.pdf}{Threshold Models for Competitive Influence in Social Networks}. WINE.\par
+[2] Q. Li, W. Chen, X. Sun, and J. Zhang (2017). \href{https://proceedings.neurips.cc/paper_files/paper/2017/file/cf2226ddd41b1a2d0ae51dab54d32c36-Paper.pdf}{Influence Maximization with $\epsilon$-Almost Submodular Threshold Functions}. NeurIPS.\par
+[3] J. McAuley and J. Leskovec (2012). Learning to Discover Social Circles in Ego Networks. NeurIPS. \href{https://snap.stanford.edu/data/ego-Facebook.html}{SNAP data and graph statistics}.\par}
+\end{document}
