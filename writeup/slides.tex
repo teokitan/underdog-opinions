@@ -113,14 +113,24 @@ Both endpoints & 4 of 4 & $+50$ points\\\bottomrule
 The second seed flips the center as well as its own endpoint. This violates diminishing returns.
 \end{frame}
 
-\begin{frame}{When should the search spend two seeds at once?}
-\lead{Measure the singles.}\quad Simulate adding each remaining candidate to the current set.\gap
-\lead{Test pairs with shared neighbors first.}\quad Keep a pair in contention when its joint gain exceeds the sum of its individual gains.\gap
-\lead{Compare gain per seed.}\quad A pair must beat the best single after dividing its gain by two. Try one-for-one swaps after construction.
-\cue{The ablation uses the same search and swap rule with pair additions disabled.}
+\begin{frame}{How do the two searches fill four seed spots?}
+\begingroup
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}ll@{}}\toprule
+\textbf{Method} & \textbf{Who can we add at each step?} & \textbf{Example}\\\midrule
+Singles + swaps & One person & $1 + 1 + 1 + 1$\\
+Pairs + swaps & One person or two together & $1 + \mathbf{2} + 1$\\\bottomrule
+\end{tabular*}
+\endgroup
+\par\vspace{.25cm}
+A pair can win over a shared neighbor who would stay with A if we chose either seed alone.
+\gap
+\lead{Both searches use the same swap rule}\par\smallskip
+We try replacing one seed with someone new. We keep the best swap if it raises B's average share.
+\note{Read the second row as one person, then a pair, then one more person. That's one possible sequence. The pair search can also pick all four one at a time. We test pairs with many neighbors in common first. A pair has to add more support than its two individual gains combined, and its gain per spot has to beat the best single. After either search builds the group, it tests one-for-one replacements on the same training starts. The score is B's average share in rounds 16--20. In our eight-seed singles run, one swap moved that score from 53.5 percent to 56.0 percent.}
 \end{frame}
 
-\begin{frame}{Exact search gives a check on three tiny graphs}
+\begin{frame}{Greedy and pair search both found the best result on these graphs}
 \begin{center}\large
 \begin{tabular}{lrr}\toprule
 Eight-node graph & Exact optimum & Pairs + swaps \\\midrule
@@ -129,20 +139,19 @@ Two joined cliques & 73.2\% & 73.2\%\\
 Wheel & 100.0\% & 100.0\%\\\bottomrule
 \end{tabular}
 \end{center}
-\gap Every row averages all 28 ways to place two initial B nodes. We checked all 37 seed sets of size at most two. Greedy also attained all three optima.
+\gap We tried all 37 ways to choose up to two seeds. For each choice, we averaged B's share in rounds 16--20 over all 28 ways to place the two initial B supporters.
 \end{frame}
 
-\begin{frame}{Degree leads on the reference community graph}
+\begin{frame}{B did best with the four people who had the most neighbors}
 \begin{columns}[c,onlytextwidth]
 \column{.68\textwidth}\includegraphics[width=\linewidth]{reference.pdf}
 \column{.30\textwidth}
-\lead{No method reached a majority in 80 trials.}\gap
-All three searches picked the same four nodes.
+\lead{B never took the lead in any of the 80 trials.}\gap
+All three search methods chose the same four people.
 \end{columns}
-\cue{Three blocks of 20 nodes, 70\% initial A. Points show means and lines show 95\% intervals over held-out starts.}
 \end{frame}
 
-\begin{frame}{More seeds or a smaller majority changed takeover frequency}
+\begin{frame}{With eight seeds, B took the lead more often with singles}
 \begin{center}\large
 \begin{tabular}{lrrr}\toprule
 Initial A & Budget & Pairs + swaps & Singles + swaps\\\midrule
@@ -151,21 +160,21 @@ Initial A & Budget & Pairs + swaps & Singles + swaps\\\midrule
 60\% & 4 & 25 of 80 & 25 of 80\\\bottomrule
 \end{tabular}
 \end{center}
-\gap With eight seeds the pair search crossed after 2.95 updates on average among the 19 successes. Its late share was 44.0\%, compared with 50.2\% after removing pair additions.
+\gap With eight seeds, pair search gave B a majority in 19 trials. In those trials, B first took the lead after 2.95 rounds on average. Across all 80 trials, B averaged 44.0\% in the last five rounds with pairs allowed and 50.2\% with singles only.
 \end{frame}
 
-\begin{frame}{Eight seeds fell short of takeover on the Facebook graph}
+\begin{frame}{Eight seeds on a Facebook network of 4,039 people}
 \begin{columns}[c,onlytextwidth]
 \column{.68\textwidth}\includegraphics[width=\linewidth]{facebook.pdf}
 \column{.30\textwidth}
-\lead{No method reached a majority in 48 trials.}\gap
-Eight seeds cover 0.2\% of this graph. On the 60-node graph, eight seeds cover 13.3\%.
+\lead{Across all 48 trials, no method gave B a majority.}\gap
+Eight seeds covered 0.2\% of this network and 13.3\% of the 60-person network.
 \end{columns}
-\cue{A started at 70\%. All 4,039 people were eligible for the eight seed positions. Lines show 95\% intervals.}
 \end{frame}
 
-\begin{frame}{Conclusion and future work}
-\noindent{\Large In our simulations, a few well-placed supporters who held firm could turn a minority opinion into the majority, even as others changed sides.}\gap
-\lead{Future work.} Test how many committed supporters it takes for an opinion to spread beyond their own community.
+\begin{frame}{When did B take the lead?}
+\noindent{\Large Eight committed supporters sometimes gave B a majority on the 60-person network. On the Facebook network, the same budget produced no takeovers in our 48 trials.}\gap
+\lead{Our next question}\par\smallskip
+Our 60-person network has three groups of 20. If all eight seeds start in the first group, how many people in the other two groups switch from A to B?
 \end{frame}
 \end{document}
