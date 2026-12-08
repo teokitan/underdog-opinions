@@ -38,8 +38,7 @@
 {\huge\bfseries When Does an Underdog\\ Opinion Take Over?}\par
 \vspace{.25cm}{\Large Choosing who stays committed when everyone else can switch}
 \vfill
-{\large Mohamed Bakry \quad Othman Khan \quad Teo Kitanovski}\par
-{\color{muted} December 8, 2026}
+{\large Mohamed Bakry \quad Usman Khan \quad Teo Kitanovski}\par
 \end{frame}
 
 \begin{frame}{Can two committed supporters turn B into the majority?}
@@ -54,25 +53,26 @@ Each round, people can switch between A and B based on what they hear from their
 \end{frame}
 
 \begin{frame}{Which two people should we choose as seeds?}
-In both runs, two seeds bring B from 2 to \lead{4 of 11}. A still leads, 7 to 4. Double circles mark the seeds. Here is the group one round later.
+Two seeds bring B from 2 to \lead{4 of 11} people. One round later:
 \par\vspace{.20cm}
 \begin{columns}[T,onlytextwidth]
 \column{.49\textwidth}\centering
-\lead{Two adjacent seeds}\par\vspace{.15cm}
+\lead{Seeds side by side}\par\vspace{.15cm}
 \clubring{A,A,B,B,A,A,A,A,A,B,B}{2,3}{1.22}\par
-\textbf{4 of 11} support B. Nobody switches.
+\textbf{4 of 11} support B. No switches.
 \column{.49\textwidth}\centering
-\lead{Move one seed one seat over}\par\vspace{.15cm}
+\lead{Seeds one seat apart}\par\vspace{.15cm}
 \clubring{B,B,B,B,A,A,A,A,A,B,B}{1,3}{1.22}\par
-\textbf{6 of 11} support B. A majority.
+\textbf{6 of 11} support B. B now has the majority.
 \end{columns}
-\cue{On the right, two A supporters each have two B neighbors. Both switch to B.}
 \end{frame}
 
-\begin{frame}{Three features complicate the search}
-\lead{Exposure accumulates.}\quad The same neighborhood today can yield different decisions after different histories.\gap
-\lead{Switches can reverse.}\quad Two adjacent nodes can even alternate opinions under synchronous updates.\gap
-\lead{A seed's value depends on its partners.}\quad Simulating every possible pair on the Facebook graph would take over 48 million training runs in the first round alone.
+\begin{frame}{Why picking seeds is hard}
+\begin{itemize}\setlength{\itemsep}{.55cm}
+\item Whether someone switches depends on what they heard in earlier rounds, not just on their neighbors right now.
+\item People can switch back. Two neighbors can keep trading opinions back and forth every round.
+\item How useful a seed is depends on who the other seeds are. On the Facebook graph, testing every possible pair would take over 48 million simulations just to pick the first two seeds.
+\end{itemize}
 \end{frame}
 
 \begin{frame}{How we compare seed sets}
